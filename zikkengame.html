@@ -1,0 +1,886 @@
+```html
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <title>図形・数学タイピングゲーム</title>
+
+  <style>
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-family: Arial, sans-serif;
+      background: linear-gradient(135deg, #4facfe, #00f2fe);
+    }
+
+    .game {
+      width: 90%;
+      max-width: 750px;
+      padding: 25px 40px;
+      text-align: center;
+      background: white;
+      border-radius: 25px;
+      box-shadow: 0 15px 40px rgba(0, 0, 0, 0.25);
+    }
+
+    h1 {
+      margin-top: 0;
+      margin-bottom: 10px;
+    }
+
+    .score-box {
+      display: inline-block;
+      margin-bottom: 10px;
+      padding: 10px 25px;
+      font-size: 20px;
+      font-weight: bold;
+      color: white;
+      background: #ff9800;
+      border-radius: 50px;
+    }
+
+    .time-box {
+      display: inline-block;
+      margin-left: 10px;
+      margin-bottom: 10px;
+      padding: 10px 25px;
+      font-size: 20px;
+      font-weight: bold;
+      color: white;
+      background: #673ab7;
+      border-radius: 50px;
+    }
+
+    #question {
+      padding: 15px;
+      margin: 10px 0;
+      background: #f1f5f9;
+      border-radius: 15px;
+      font-size: 22px;
+      line-height: 1.7;
+      white-space: pre-line;
+    }
+
+    #shape {
+      margin: 10px 0;
+    }
+
+    #shape svg {
+      width: 100%;
+      max-width: 600px;
+      height: auto;
+    }
+
+    #answer-area {
+      margin-top: 10px;
+    }
+
+    .answer-group {
+      margin: 10px 0;
+      text-align: left;
+    }
+
+    .answer-group label {
+      display: block;
+      margin-bottom: 8px;
+      font-size: 18px;
+      font-weight: bold;
+    }
+
+    .answer-input {
+      width: 100%;
+      padding: 15px;
+      font-size: 20px;
+      text-align: center;
+      border: 3px solid #4facfe;
+      border-radius: 12px;
+    }
+
+    button {
+      width: 100%;
+      margin-top: 12px;
+      padding: 15px;
+      font-size: 20px;
+      font-weight: bold;
+      color: white;
+      background: #2196f3;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+    }
+
+    button:hover {
+      opacity: 0.9;
+    }
+
+    #next-button {
+      display: none;
+      background: #4caf50;
+    }
+
+    #result {
+      min-height: 35px;
+      margin-top: 15px;
+      font-size: 22px;
+      font-weight: bold;
+    }
+
+  </style>
+</head>
+
+<body>
+
+  <div class="game">
+
+    <h1>📐 数学タイピングゲーム</h1>
+
+    <div class="score-box">
+      ⭐ SCORE：<span id="score">0</span>
+    </div>
+
+    <div class="time-box">
+      ⏱ TIME：<span id="time">0</span>秒
+    </div>
+
+    <h2 id="question"></h2>
+
+    <div id="shape"></div>
+
+    <div id="answer-area"></div>
+
+    <button id="answer-button" onclick="checkAnswer()">
+      答える！
+    </button>
+
+    <button id="next-button" onclick="nextQuestion()">
+      次の問題へ →
+    </button>
+
+    <h3 id="result"></h3>
+
+  </div>
+
+
+  <script>
+
+    /* =========================
+       問題
+    ========================= */
+
+    const questions = [
+
+      {
+        question: "図の∠xの大きさを求めなさい。",
+
+        answers: ["30"],
+
+        labels: ["∠x"],
+
+        shape: `
+          <svg viewBox="0 0 600 400">
+
+            <!-- B → A -->
+            <line
+              x1="80"
+              y1="330"
+              x2="200"
+              y2="60"
+              stroke="black"
+              stroke-width="5"
+            />
+
+            <!-- A → D -->
+            <line
+              x1="200"
+              y1="60"
+              x2="500"
+              y2="270"
+              stroke="black"
+              stroke-width="5"
+            />
+
+            <!-- D → C -->
+            <line
+              x1="500"
+              y1="270"
+              x2="280"
+              y2="210"
+              stroke="black"
+              stroke-width="5"
+            />
+
+            <!-- C → B -->
+            <line
+              x1="280"
+              y1="210"
+              x2="80"
+              y2="330"
+              stroke="black"
+              stroke-width="5"
+            />
+
+            <!-- 点の名前 -->
+
+            <text
+              x="55"
+              y="355"
+              font-size="30"
+              font-weight="bold"
+            >
+              B
+            </text>
+
+            <text
+              x="190"
+              y="50"
+              font-size="30"
+              font-weight="bold"
+            >
+              A
+            </text>
+
+            <text
+              x="270"
+              y="200"
+              font-size="30"
+              font-weight="bold"
+            >
+              C
+            </text>
+
+            <text
+              x="510"
+              y="285"
+              font-size="30"
+              font-weight="bold"
+            >
+              D
+            </text>
+
+            <!-- Bの角 -->
+
+            <text
+              x="115"
+              y="270"
+              font-size="30"
+            >
+              28°
+            </text>
+
+            <!-- Aの角 -->
+
+            <text
+              x="190"
+              y="130"
+              font-size="30"
+            >
+              78°
+            </text>
+
+            <!-- Cの外角 -->
+
+            <text
+              x="300"
+              y="270"
+              font-size="30"
+            >
+              136°
+            </text>
+
+            <!-- Dの角 -->
+
+            <text
+              x="460"
+              y="240"
+              font-size="35"
+              font-weight="bold"
+            >
+              x°
+            </text>
+
+          </svg>
+        `
+      },
+
+      {
+        question: `次のデータは、中学2年生6人が
+1年間に読んだ本の冊数を記録したものです。
+
+40、48、39、44、41、46
+
+このデータの平均値を求めなさい。`,
+
+        answers: ["43"],
+
+        labels: ["平均値"],
+
+        shape: ""
+      },
+
+      {
+        question: `次のデータは、
+
+40、48、39、44、41、46
+
+です。
+
+このデータの中央値を求めなさい。`,
+
+        answers: ["42.5"],
+
+        labels: ["中央値"],
+
+        shape: ""
+      },
+
+      {
+        question: `次のデータは、
+
+40、48、39、44、41、46
+
+でした。
+
+しかし調べ直したところ、
+
+48冊 → 46冊
+39冊 → 40冊
+41冊 → 42冊
+
+が正しいことが分かりました。
+
+修正すると平均値はどうなりますか？
+
+「変化しない」
+「増加する」
+「減少する」
+
+から選びなさい。`,
+
+        answers: ["変化しない"],
+
+        labels: ["平均値"],
+
+        shape: ""
+      },
+
+      {
+        question: `データを修正すると、
+
+中央値はどうなりますか？
+
+「変化しない」
+「増加する」
+「減少する」
+
+から選びなさい。`,
+
+        answers: ["増加する"],
+
+        labels: ["中央値"],
+
+        shape: ""
+      }
+
+    ];
+
+
+    /* =========================
+       ゲームの変数
+    ========================= */
+
+    let currentQuestion = 0;
+    let score = 0;
+
+    let startTime;
+    let timerInterval;
+    let elapsedSeconds = 0;
+
+
+    /* =========================
+       最高スコア
+       ブラウザに保存する
+    ========================= */
+
+    let highScore =
+      Number(localStorage.getItem("mathTypingHighScore")) || 0;
+
+
+    showQuestion();
+
+
+    /* =========================
+       タイマー開始
+    ========================= */
+
+    function startTimer() {
+
+      startTime = Date.now();
+
+      elapsedSeconds = 0;
+
+      document.getElementById(
+        "time"
+      ).textContent = elapsedSeconds;
+
+
+      clearInterval(timerInterval);
+
+
+      timerInterval = setInterval(
+        function() {
+
+          const now = Date.now();
+
+          elapsedSeconds =
+            Math.floor(
+              (now - startTime) / 1000
+            );
+
+          document.getElementById(
+            "time"
+          ).textContent =
+            elapsedSeconds;
+
+        },
+        100
+      );
+
+    }
+
+
+    /* =========================
+       タイマー停止
+    ========================= */
+
+    function stopTimer() {
+
+      clearInterval(timerInterval);
+
+      const now = Date.now();
+
+      elapsedSeconds =
+        (now - startTime) / 1000;
+
+    }
+
+
+    /* =========================
+       問題を表示
+    ========================= */
+
+    function showQuestion() {
+
+      const question =
+        questions[currentQuestion];
+
+
+      document.getElementById(
+        "question"
+      ).textContent =
+        `第${currentQuestion + 1}問\n` +
+        question.question;
+
+
+      document.getElementById(
+        "shape"
+      ).innerHTML =
+        question.shape;
+
+
+      const answerArea =
+        document.getElementById(
+          "answer-area"
+        );
+
+
+      answerArea.innerHTML = "";
+
+
+      question.answers.forEach(
+        function(answer, index) {
+
+          const group =
+            document.createElement("div");
+
+          group.className =
+            "answer-group";
+
+
+          const label =
+            document.createElement("label");
+
+          label.textContent =
+            question.labels[index];
+
+
+          const input =
+            document.createElement("input");
+
+          input.type = "text";
+
+          input.className =
+            "answer-input";
+
+          input.placeholder =
+            "答えを入力...";
+
+          input.autocomplete =
+            "off";
+
+
+          group.appendChild(label);
+
+          group.appendChild(input);
+
+          answerArea.appendChild(group);
+
+        }
+      );
+
+
+      document.getElementById(
+        "result"
+      ).textContent = "";
+
+
+      document.getElementById(
+        "answer-button"
+      ).style.display = "block";
+
+
+      document.getElementById(
+        "next-button"
+      ).style.display = "none";
+
+
+      const firstInput =
+        document.querySelector(
+          ".answer-input"
+        );
+
+
+      if (firstInput) {
+
+        firstInput.focus();
+
+      }
+
+
+      /* タイマー開始 */
+
+      startTimer();
+
+    }
+
+
+    /* =========================
+       答えをチェック
+    ========================= */
+
+    function checkAnswer() {
+
+      const question =
+        questions[currentQuestion];
+
+
+      const inputs =
+        document.querySelectorAll(
+          ".answer-input"
+        );
+
+
+      let allCorrect = true;
+
+
+      /* 空欄チェック */
+
+      for (
+        let i = 0;
+        i < inputs.length;
+        i++
+      ) {
+
+        if (
+          inputs[i].value.trim() === ""
+        ) {
+
+          document.getElementById(
+            "result"
+          ).textContent =
+            "⚠️ 答えを入力してね！";
+
+          return;
+
+        }
+
+      }
+
+
+      /* 正誤判定 */
+
+      for (
+        let i = 0;
+        i < question.answers.length;
+        i++
+      ) {
+
+        const userAnswer =
+          inputs[i]
+            .value
+            .trim();
+
+        const correctAnswer =
+          question.answers[i];
+
+
+        if (
+          userAnswer !== correctAnswer
+        ) {
+
+          allCorrect = false;
+
+        }
+
+      }
+
+
+      /* =========================
+         正解
+      ========================= */
+
+      if (allCorrect) {
+
+        /* タイマー停止 */
+
+        stopTimer();
+
+
+        /* 獲得ポイントを計算 */
+
+        let earnedPoints =
+          Math.round(
+            100 - elapsedSeconds * 0.5
+          );
+
+
+        /* 最低10ポイント */
+
+        if (earnedPoints < 10) {
+
+          earnedPoints = 10;
+
+        }
+
+
+        /* スコアに加算 */
+
+        score += earnedPoints;
+
+
+        document.getElementById(
+          "score"
+        ).textContent =
+          score;
+
+
+        document.getElementById(
+          "result"
+        ).textContent =
+          "🎉 正解！ +" +
+          earnedPoints +
+          " POINT! （" +
+          elapsedSeconds.toFixed(1) +
+          "秒）";
+
+
+        document.getElementById(
+          "answer-button"
+        ).style.display =
+          "none";
+
+
+        /* 最後の問題 */
+
+        if (
+          currentQuestion ===
+          questions.length - 1
+        ) {
+
+          document.getElementById(
+            "next-button"
+          ).textContent =
+            "🏆 ゲームクリア！";
+
+        }
+
+        else {
+
+          document.getElementById(
+            "next-button"
+          ).textContent =
+            "次の問題へ →";
+
+        }
+
+
+        document.getElementById(
+          "next-button"
+        ).style.display =
+          "block";
+
+      }
+
+
+      /* =========================
+         不正解
+      ========================= */
+
+      else {
+
+        document.getElementById(
+          "result"
+        ).textContent =
+          "❌ 不正解！ もう一度考えてみよう！";
+
+      }
+
+    }
+
+
+    /* =========================
+       次の問題へ
+    ========================= */
+
+    function nextQuestion() {
+
+      if (
+        currentQuestion ===
+        questions.length - 1
+      ) {
+
+        /* タイマー停止 */
+
+        clearInterval(timerInterval);
+
+
+        /* =========================
+           最高スコアを更新
+        ========================= */
+
+        let isNewRecord = false;
+
+
+        if (score > highScore) {
+
+          highScore = score;
+
+          localStorage.setItem(
+            "mathTypingHighScore",
+            highScore
+          );
+
+          isNewRecord = true;
+
+        }
+
+
+        /* =========================
+           ゲーム終了画面
+        ========================= */
+
+        document.getElementById(
+          "question"
+        ).textContent =
+          "🎉congratulations🎉";
+
+
+        document.getElementById(
+          "shape"
+        ).innerHTML = "";
+
+
+        document.getElementById(
+          "answer-area"
+        ).innerHTML = "";
+
+
+        if (isNewRecord) {
+
+          document.getElementById(
+            "result"
+          ).innerHTML =
+            `🎉 新記録！<br><br>
+             最終スコア：${score} POINT<br>
+             🏆 最高スコア：${highScore} POINT`;
+
+        }
+
+        else {
+
+          document.getElementById(
+            "result"
+          ).innerHTML =
+            `最終スコア：${score} POINT<br><br>
+             🏆 最高スコア：${highScore} POINT`;
+
+        }
+
+
+        document.getElementById(
+          "next-button"
+        ).style.display =
+          "none";
+
+
+        return;
+
+      }
+
+
+      currentQuestion++;
+
+      showQuestion();
+
+    }
+
+
+    /* =========================
+       Enterキーで答える
+    ========================= */
+
+    document.addEventListener(
+      "keydown",
+      function(event) {
+
+        if (
+          event.key === "Enter"
+        ) {
+
+          if (
+            document.getElementById(
+              "answer-button"
+            ).style.display !== "none"
+          ) {
+
+            checkAnswer();
+
+          }
+
+        }
+
+      }
+    );
+
+  </script>
+
+</body>
+</html>
+```
